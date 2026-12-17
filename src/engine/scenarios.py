@@ -610,6 +610,11 @@ def solve_lna_gain_sizing(
         max_achievable_delta_snr_db = math.inf
         max_achievable_snr_out_db = math.inf
 
+    ceiling_text = (
+        f"{max_achievable_delta_snr_db:+.2f} dB"
+        if math.isfinite(max_achievable_delta_snr_db)
+        else L("unbounded", "χωρίς όριο")
+    )
     target_snr_out_db = baseline.snr_out_db + target_delta_snr_db
     target_tsys_k = t_sys0 / db_to_linear(target_delta_snr_db)
     target_tcomp_k = target_tsys_k - antenna_temp_k
@@ -683,10 +688,10 @@ def solve_lna_gain_sizing(
             L(
                 f"Step 4 — Verification with LNA: T_sys = {with_lna_analysis.t_sys_k:.2f} K, "
                 f"SNR_out = {with_lna_analysis.snr_out_db:.2f} dB "
-                f"(ceiling as G_LNA -> inf is +{max_achievable_delta_snr_db:.2f} dB)",
+                f"(ceiling as G_LNA -> inf: {ceiling_text})",
                 f"Βήμα 4 — Επαλήθευση με LNA: T_sys = {with_lna_analysis.t_sys_k:.2f} K, "
                 f"SNR_out = {with_lna_analysis.snr_out_db:.2f} dB "
-                f"(ανώτατο όριο για G_LNA -> άπειρο: +{max_achievable_delta_snr_db:.2f} dB)",
+                f"(ανώτατο όριο για G_LNA -> άπειρο: {ceiling_text})",
             )
         )
     else:
@@ -708,11 +713,11 @@ def solve_lna_gain_sizing(
             )
 
         infeasibility_reason = L(
-            f"Target improvement of +{target_delta_snr_db:.2f} dB exceeds the physical ceiling "
-            f"of +{max_achievable_delta_snr_db:.2f} dB for NF_LNA = {lna_nf_db:.2f} dB "
+            f"Target improvement of +{target_delta_snr_db:.2f} dB reaches or exceeds the physical ceiling "
+            f"({ceiling_text}) for NF_LNA = {lna_nf_db:.2f} dB "
             f"(T_sys_min = TA + Te_LNA = {t_sys_min:.2f} K >= T_sys_target = {target_tsys_k:.2f} K). ",
-            f"Η επιθυμητή βελτίωση +{target_delta_snr_db:.2f} dB υπερβαίνει το φυσικό όριο "
-            f"+{max_achievable_delta_snr_db:.2f} dB για NF_LNA = {lna_nf_db:.2f} dB "
+            f"Η επιθυμητή βελτίωση +{target_delta_snr_db:.2f} dB φτάνει ή υπερβαίνει το φυσικό όριο "
+            f"({ceiling_text}) για NF_LNA = {lna_nf_db:.2f} dB "
             f"(T_sys_min = TA + Te_LNA = {t_sys_min:.2f} K >= T_sys_target = {target_tsys_k:.2f} K). ",
         ) + nf_hint
         steps.append(

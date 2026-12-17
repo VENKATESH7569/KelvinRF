@@ -1125,7 +1125,7 @@ class ScenariosPanel(QWidget):
                 + _eq_html(
                     rf"T_{{\mathrm{{sys}}}} = {latex_num(w.t_sys_k)}\ \mathrm{{K}},\quad "
                     rf"\mathrm{{SNR}}_{{\mathrm{{out}}}} = {latex_num(w.snr_out_db)}\ \mathrm{{dB}},\quad "
-                    rf"\Delta\mathrm{{SNR}}_{{\max}}\ (G_{{\mathrm{{LNA}}}} \to \infty) = +{latex_num(res.max_achievable_delta_snr_db)}\ \mathrm{{dB}}",
+                    rf"\Delta\mathrm{{SNR}}_{{\max}}\ (G_{{\mathrm{{LNA}}}} \to \infty) = {latex_num(res.max_achievable_delta_snr_db, signed=True)}\ \mathrm{{dB}}",
                     f"T_sys = {w.t_sys_k:.2f} K, SNR_out = {w.snr_out_db:.2f} dB",
                 )
                 + "</div>"
@@ -1139,8 +1139,8 @@ class ScenariosPanel(QWidget):
                     f"T_sys,min = {t_sys_min:.2f} K >= T_sys,target = {res.target_tsys_k:.2f} K",
                 )
                 + _eq_html(
-                    rf"\Delta\mathrm{{SNR}}_{{\max}} = 10\log_{{10}}\!\left(\frac{{T_{{\mathrm{{sys}},0}}}}{{T_{{\mathrm{{sys,min}}}}}}\right) = +{latex_num(res.max_achievable_delta_snr_db)}\ \mathrm{{dB}}",
-                    f"Max Delta SNR = +{res.max_achievable_delta_snr_db:.2f} dB",
+                    rf"\Delta\mathrm{{SNR}}_{{\max}} = 10\log_{{10}}\!\left(\frac{{T_{{\mathrm{{sys}},0}}}}{{T_{{\mathrm{{sys,min}}}}}}\right) = {latex_num(res.max_achievable_delta_snr_db, signed=True)}\ \mathrm{{dB}}",
+                    f"Max Delta SNR = {_fmt(res.max_achievable_delta_snr_db, signed=True)} dB",
                 )
                 + f"<div class='step-note'>{html.escape(res.infeasibility_reason or '')}</div>"
                 + "</div>"
@@ -1177,12 +1177,17 @@ class ScenariosPanel(QWidget):
             )
             self.s3_summary_lbl.setStyleSheet(f"color: {COLORS['ok']};")
             lin_word = L("linear", "γραμμική")
+            ceiling = (
+                f"{_fmt(res.max_achievable_delta_snr_db, signed=True)} dB"
+                if math.isfinite(res.max_achievable_delta_snr_db)
+                else L("unbounded", "χωρίς όριο")
+            )
             self.s3_summary_lbl.setText(
                 f"<b>{L('FEASIBLE', 'ΕΦΙΚΤΟ')}</b> · {L('Required LNA Gain =', 'Απαιτούμενη Απολαβή LNA =')} <b>{res.required_lna_gain_db:.2f} dB</b> "
                 f"({res.required_lna_gain_linear:.3g} {lin_word})<br>"
                 f"{L('Baseline', 'Βάση')} SNR<sub>out</sub> = {_fmt(res.baseline.snr_out_db)} dB → "
                 f"{L('Target', 'Στόχος')} = {_fmt(res.target_snr_out_db)} dB (+{res.target_delta_snr_db:.2f} dB) &nbsp;|&nbsp; "
-                f"{L('Physical Ceiling =', 'Φυσικό Όριο =')} +{_fmt(res.max_achievable_delta_snr_db)} dB"
+                f"{L('Physical Ceiling =', 'Φυσικό Όριο =')} {ceiling}"
             )
         else:
             self.s3_status_card.setStyleSheet(
@@ -1191,8 +1196,7 @@ class ScenariosPanel(QWidget):
             )
             self.s3_summary_lbl.setStyleSheet(f"color: {COLORS['error']};")
             self.s3_summary_lbl.setText(
-                f"<b>{L('INFEASIBLE TARGET', 'ΑΝΕΦΙΚΤΟΣ ΣΤΟΧΟΣ')}</b> (+{res.target_delta_snr_db:.2f} dB &gt; "
-                f"+{_fmt(res.max_achievable_delta_snr_db)} dB {L('ceiling', 'όριο')})<br>"
+                f"<b>{L('INFEASIBLE TARGET', 'ΑΝΕΦΙΚΤΟΣ ΣΤΟΧΟΣ')}</b><br>"
                 f"{html.escape(res.infeasibility_reason or '')}"
             )
 

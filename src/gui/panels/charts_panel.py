@@ -801,7 +801,7 @@ class ChartsPanel(QWidget):
                     linestyle="--",
                     linewidth=1.4,
                     color=COLORS["kpi_purple"],
-                    label=f"{L('Ceiling', 'Όριο')} (+{max_dsnr:.2f} dB)",
+                    label=f"{L('Ceiling', 'Όριο')} ({max_dsnr:+.2f} dB)",
                 )
             if sweep["has_existing_lna"] and sweep["orig_gain_db"] is not None:
                 og = float(sweep["orig_gain_db"])

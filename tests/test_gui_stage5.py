@@ -210,6 +210,24 @@ class TestScenariosPanel:
         assert not sp.s3_load_solved_btn.isEnabled()
         assert "INFEASIBLE" in sp.s3_summary_lbl.text()
 
+        sp.s3_lna_nf_spin.setValue(40.0)
+        sp.s3_solve_btn.click()
+        qapp.processEvents()
+        assert sp.s3_last_result.max_achievable_delta_snr_db < 0
+        summary = sp.s3_summary_lbl.text()
+        assert "+-" not in summary
+        assert summary.startswith("<b>INFEASIBLE TARGET</b><br>")
+        assert "physical ceiling" in summary
+
+        sp.s3_ta_spin.setValue(0.0)
+        sp.s3_lna_nf_spin.setValue(0.0)
+        sp.s3_target_dsnr_spin.setValue(5.0)
+        sp.s3_solve_btn.click()
+        qapp.processEvents()
+        assert sp.s3_last_result.is_feasible
+        assert "unbounded" in sp.s3_summary_lbl.text()
+        assert "+inf" not in " ".join(sp.s3_last_result.steps)
+
         # Reset restores feasible state
         sp.s3_reset_btn.click()
         qapp.processEvents()
