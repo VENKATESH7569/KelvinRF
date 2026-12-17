@@ -333,6 +333,22 @@ class TestStage8ValidationRules:
         assert rep_single.warnings == []
         assert any(i.code == "MIXER_NO_IMAGE_FILTER" and i.severity == Severity.INFO for i in rep_single.infos)
 
+    @pytest.mark.parametrize(("rejection_db", "expected"), [(0.0, True), (25.0, False)])
+    def test_mixer_needs_positive_image_rejection(self, rejection_db: float, expected: bool) -> None:
+        topo = ReceiverTopology()
+        ant = RxAntennaBlock(id="ant", name="Ant", rf_freq_hz=12.0e9)
+        bpf = BandPassFilterBlock(
+            id="bpf", name="Preselector", center_freq_hz=12.0e9, bandwidth_hz=500e6,
+            image_rejection_db=rejection_db,
+        )
+        mix = MixerBlock(id="mix", name="Mix", sideband=MixerSideband.LOW_SIDE)
+        lo = LocalOscillatorBlock(id="lo", name="LO", lo_freq_hz=10.6e9)
+        _wire(topo, [ant, bpf, mix])
+        topo.add_block(lo)
+        topo.connect("lo", "mix", ConnectionKind.LO)
+        reported = any(i.code == "MIXER_NO_IMAGE_FILTER" for i in validate_topology(topo).infos)
+        assert reported is expected
+
     def test_lnb_and_diplexer_placement_and_overdrive_rules(self) -> None:
         # Misplaced LNB after IF + overdrive + redundant LNA + OMT after active
         topo = ReceiverTopology()
